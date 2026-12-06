@@ -167,6 +167,25 @@ export default function ScopePage() {
     });
   }
 
+  function startNewIdea() {
+    set({
+      step: "intake",
+      idea: "",
+      extracted: [],
+      remaining: [],
+      current: null,
+      answers: [],
+      scope: null,
+      loading: false,
+      error: null,
+      notice: null,
+      history: [],
+      totalQuestions: 0,
+      totalImpactWeight: 0,
+      completedCount: 0,
+    });
+  }
+
   async function tryDemo() {
     if (loading) return;
     const analysis = getDemoAnalysis();
@@ -365,7 +384,7 @@ export default function ScopePage() {
           )}
 
           {step === "result" && scope && (
-            <ScopeDoc key="result" scope={scope} />
+            <ScopeDoc key="result" scope={scope} onStartNewIdea={startNewIdea} />
           )}
         </AnimatePresence>
 

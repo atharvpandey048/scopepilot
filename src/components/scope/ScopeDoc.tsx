@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Copy, Download, FileText, Flag, Layers3, ShieldAlert, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, FileText, Flag, Layers3, ShieldAlert, Sparkles, Target } from "lucide-react";
 import type { ScopeDocument } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type ScopeDocProps = { scope: ScopeDocument };
+type ScopeDocProps = {
+  scope: ScopeDocument;
+  onStartNewIdea: () => void;
+};
 
 function listSection(title: string, items: string[], empty: string) {
   return (
@@ -63,7 +66,7 @@ const priorityClasses: Record<string, string> = {
   low: "border-emerald-300/20 bg-emerald-300/10 text-emerald-200",
 };
 
-export function ScopeDoc({ scope }: ScopeDocProps) {
+export function ScopeDoc({ scope, onStartNewIdea }: ScopeDocProps) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
 
@@ -94,6 +97,9 @@ export function ScopeDoc({ scope }: ScopeDocProps) {
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">{scope.summary}</p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
+          <Button type="button" variant="outline" onClick={onStartNewIdea} className="h-10 rounded-xl border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]">
+            <ArrowLeft /> Explore another idea
+          </Button>
           <Button type="button" variant="outline" onClick={copyMarkdown} className="h-10 rounded-xl border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]">
             {copied ? <Check className="text-emerald-300" /> : <Copy />} {copied ? "Copied" : "Copy as Markdown"}
           </Button>
