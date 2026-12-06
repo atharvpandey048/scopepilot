@@ -61,6 +61,13 @@ desktop and mobile screens.
 The server reads `GEMINI_API_KEY` from `.env.local`. Restart the server after
 adding or changing the key. The Gemini model is configured in `src/lib/ai.ts`.
 
+## API rate limiting
+
+`POST /api/scope` allows up to 20 requests per client IP in a 15-minute window.
+This in-memory limit is per server process, so production deployments with
+multiple or serverless instances should use a shared rate limiter and provider
+spending limits. Deploy behind a trusted proxy that sets the client IP headers.
+
 ## Available commands
 
 | Command | Description |
