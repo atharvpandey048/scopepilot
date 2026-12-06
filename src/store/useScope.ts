@@ -1,0 +1,41 @@
+import { create } from "zustand";
+import type { Answer, Decision, ScopeDocument } from "@/lib/types";
+
+export type QuestionSnapshot = {
+  current: Decision;
+  remaining: Decision[];
+  answers: Answer[];
+  completedCount: number;
+};
+
+type ScopeState = {
+  step: "intake" | "questions" | "result";
+  idea: string;
+  extracted: string[];
+  remaining: Decision[];
+  current: Decision | null;
+  answers: Answer[];
+  scope: ScopeDocument | null;
+  loading: boolean;
+  error: string | null;
+  history: QuestionSnapshot[];
+  totalQuestions: number;
+  completedCount: number;
+  set: (patch: Partial<ScopeState>) => void;
+};
+
+export const useScope = create<ScopeState>((set) => ({
+  step: "intake",
+  idea: "",
+  extracted: [],
+  remaining: [],
+  current: null,
+  answers: [],
+  scope: null,
+  loading: false,
+  error: null,
+  history: [],
+  totalQuestions: 0,
+  completedCount: 0,
+  set: (patch) => set(patch),
+}));
