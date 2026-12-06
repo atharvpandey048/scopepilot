@@ -3,6 +3,8 @@
 ScopePilot turns an early product idea into a practical project scope. Describe
 what you want to build, clarify the most important decisions, and get a
 shareable plan with goals, prioritized features, assumptions, risks, and phases.
+Use **Try demo** to preview the full workflow without an API key, or connect a
+Gemini key to analyze your own ideas.
 
 The interface uses a warm ivory, charcoal, and antique-gold theme and adapts to
 desktop and mobile screens.
@@ -14,8 +16,8 @@ desktop and mobile screens.
   answers, skip, and back controls, plus a weighted Scope Clarity Score and a
   “Why this matters” explanation for each decision.
 - An API-free “Try demo” walkthrough with prepared answers and scope output.
-- Automatic sample-data fallbacks when Gemini requests fail, with one retry
-  after a one-second delay.
+- Gemini requests retry once after one second, then use clearly labeled
+  prepared fallback data if the API is unavailable.
 - Generated scope document with Overview, Features, Assumptions, Risks, and
   Phases sections.
 - Copy the scope as Markdown or use the browser print dialog to save it as PDF.
@@ -25,7 +27,8 @@ desktop and mobile screens.
 ## Requirements
 
 - Node.js 20.9 or later and npm.
-- A Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+  for AI-powered analysis. The demo works without one.
 
 ## Getting started
 
@@ -48,6 +51,8 @@ desktop and mobile screens.
    GEMINI_API_KEY=your_google_ai_studio_key
    ```
 
+   This step is optional if you only want to use **Try demo**.
+
 4. Start the development server:
 
    ```powershell
@@ -63,10 +68,11 @@ adding or changing the key. The Gemini model is configured in `src/lib/ai.ts`.
 
 ## API rate limiting
 
-`POST /api/scope` allows up to 20 requests per client IP in a 15-minute window.
-This in-memory limit is per server process, so production deployments with
-multiple or serverless instances should use a shared rate limiter and provider
-spending limits. Deploy behind a trusted proxy that sets the client IP headers.
+`POST /api/scope` allows up to 20 requests per client IP in a 15-minute window
+and responds with HTTP 429 when the limit is reached. The limit is held in
+memory per server process. For multi-instance or serverless deployments, use a
+shared rate limiter and set Gemini provider spending limits. Deploy behind a
+trusted proxy that overwrites the client IP headers.
 
 ## Available commands
 
@@ -88,6 +94,10 @@ three operations:
 
 Gemini requests and the API key stay on the server. The key is never sent to the
 browser.
+
+If Gemini is unavailable or the key is missing, API stages retry once and then
+return prepared fallback data with a notice. The demo flow is local and does
+not send requests to Gemini.
 
 ## Project structure
 
@@ -112,13 +122,18 @@ src/
 ## Keep credentials private
 
 - Store your real key only in `.env.local`.
-- `.env.local` is ignored by Git; do not remove that ignore rule.
+- `.env.local` is ignored by Git; do not remove that ignore rule. Use
+  `.env.example` as a placeholder, never as a place for a real key.
 - Never commit, paste into an issue, or share your API key.
 - Never prefix the key with `NEXT_PUBLIC_`; that would expose it to browsers.
-- `.env.example` contains no real credentials.
+- Rotate the key immediately if you believe it has been exposed.
 
 If a key has been exposed, revoke it in Google AI Studio and create a
 replacement.
+
+## License
+
+ScopePilot is released under the MIT License. See [LICENSE](./LICENSE).
 
 ## Troubleshooting
 
