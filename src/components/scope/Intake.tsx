@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { DEMO_IDEA } from "@/lib/demo";
 
 const examples = ["Online food delivery platform", "E-commerce website"];
 
@@ -14,10 +15,12 @@ type IntakeProps = {
   initialIdea: string;
   loading: boolean;
   onAnalyze: (idea: string) => void;
+  onTryDemo: () => void;
 };
 
-export function Intake({ initialIdea, loading, onAnalyze }: IntakeProps) {
+export function Intake({ initialIdea, loading, onAnalyze, onTryDemo }: IntakeProps) {
   const [idea, setIdea] = useState(initialIdea);
+  const [demoLoading, setDemoLoading] = useState(false);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,9 +77,20 @@ export function Intake({ initialIdea, loading, onAnalyze }: IntakeProps) {
           </div>
           <div className="flex flex-col items-stretch gap-3 border-t border-white/[0.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-slate-500">Usually takes about 3 minutes</p>
-            <Button type="submit" disabled={!idea.trim() || loading} className="h-11 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/30 hover:from-violet-400 hover:to-indigo-400">
-              {loading ? <><LoaderCircle className="animate-spin" /> Finding the shape of your idea…</> : <>Analyze my idea <ArrowRight /></>}
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={loading}
+                onClick={() => { setIdea(DEMO_IDEA); setDemoLoading(true); onTryDemo(); }}
+                className="h-11 rounded-xl border-white/10 px-4 text-sm text-slate-300"
+              >
+                Try demo
+              </Button>
+              <Button type="submit" disabled={!idea.trim() || loading} className="h-11 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/30 hover:from-violet-400 hover:to-indigo-400">
+                {loading ? <><LoaderCircle className="animate-spin" /> {demoLoading ? "Preparing the demo…" : "Finding the shape of your idea…"}</> : <>Analyze my idea <ArrowRight /></>}
+              </Button>
+            </div>
           </div>
         </form>
       </Card>

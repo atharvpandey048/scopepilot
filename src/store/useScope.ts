@@ -18,6 +18,7 @@ type ScopeState = {
   scope: ScopeDocument | null;
   loading: boolean;
   error: string | null;
+  notice: string | null;
   history: QuestionSnapshot[];
   totalQuestions: number;
   totalImpactWeight: number;
@@ -35,6 +36,7 @@ export const useScope = create<ScopeState>((set) => ({
   scope: null,
   loading: false,
   error: null,
+  notice: null,
   history: [],
   totalQuestions: 0,
   totalImpactWeight: 0,

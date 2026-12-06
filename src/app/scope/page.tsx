@@ -5,12 +5,21 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Check, CircleHelp, FileText, Sparkles } from "lucide-react";
 import { useScope, type QuestionSnapshot } from "@/store/useScope";
 import type { Analysis, Answer, Decision, ScopeDocument } from "@/lib/types";
+import {
+  createDemoScope,
+  DEMO_ANSWERS,
+  DEMO_IDEA,
+  DEMO_NOTICE,
+  DEMO_QUESTION_DELAY_MS,
+  getDemoAnalysis,
+} from "@/lib/demo";
 import { Intake } from "@/components/scope/Intake";
 import { QuestionCard } from "@/components/scope/QuestionCard";
 import { ScopeDoc } from "@/components/scope/ScopeDoc";
 import { Button } from "@/components/ui/button";
 
 type NextQuestionResponse = { next: Decision | null; remaining: Decision[] };
+type ScopePayload<T> = T & { fallbackMessage?: string };
 
 const impactWeight: Record<Decision["impact"], number> = {
   high: 3,
@@ -18,7 +27,7 @@ const impactWeight: Record<Decision["impact"], number> = {
   low: 1,
 };
 
-async function postScope<T>(body: Record<string, unknown>): Promise<T> {
+async function postScope<T>(body: Record<string, unknown>): Promise<ScopePayload<T>> {
   const response = await fetch("/api/scope", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -28,13 +37,13 @@ async function postScope<T>(body: Record<string, unknown>): Promise<T> {
   if (!response.ok) {
     throw new Error(typeof payload.error === "string" ? payload.error : "The request could not be completed.");
   }
-  return payload as T;
+  return payload as ScopePayload<T>;
 }
 
 export default function ScopePage() {
   const {
     step, idea, extracted, remaining, current, answers, scope, loading,
-    error, history, totalQuestions, totalImpactWeight, completedCount, set,
+    error, notice, history, totalQuestions, totalImpactWeight, completedCount, set,
   } = useScope();
   const answeredImpactWeight = answers.reduce((total, answer) => total + impactWeight[answer.impact], 0);
   const clarityScore = totalImpactWeight > 0
@@ -54,13 +63,22 @@ export default function ScopePage() {
       answers: projectAnswers,
       remaining: unresolved,
     });
-    set({ scope: result, step: "result", current: null, loading: false, error: null });
+    const { fallbackMessage, ...scopeResult } = result;
+    set({
+      scope: scopeResult,
+      step: "result",
+      current: null,
+      loading: false,
+      error: null,
+      ...(fallbackMessage ? { notice: fallbackMessage } : {}),
+    });
   }
 
   async function analyzeIdea(projectIdea: string) {
-    set({ loading: true, error: null, idea: projectIdea });
+    set({ loading: true, error: null, notice: null, idea: projectIdea });
     try {
       const analysis = await postScope<Analysis>({ stage: "analyze", idea: projectIdea });
+      if (analysis.fallbackMessage) set({ notice: analysis.fallbackMessage });
       const extractedItems = Array.isArray(analysis.extracted) ? analysis.extracted : [];
       const decisions = Array.isArray(analysis.missing) ? analysis.missing : [];
       set({
@@ -84,6 +102,7 @@ export default function ScopePage() {
         answers: [],
         remaining: decisions,
       });
+      if (response.fallbackMessage) set({ notice: response.fallbackMessage });
       if (!response.next) {
         await finishScope(projectIdea, extractedItems, [], response.remaining ?? []);
         return;
@@ -114,6 +133,7 @@ export default function ScopePage() {
         answers: nextAnswers,
         remaining,
       });
+      if (response.fallbackMessage) set({ notice: response.fallbackMessage });
       const nextHistory = [...history, previous];
       if (!response.next) {
         set({ history: nextHistory, answers: nextAnswers, remaining: response.remaining ?? [], completedCount: completedCount + 1 });
@@ -147,6 +167,75 @@ export default function ScopePage() {
     });
   }
 
+  async function tryDemo() {
+    if (loading) return;
+    const analysis = getDemoAnalysis();
+    const decisions = analysis.missing;
+
+    set({
+      loading: true,
+      error: null,
+      notice: DEMO_NOTICE,
+      idea: DEMO_IDEA,
+      extracted: analysis.extracted,
+      answers: [],
+      history: [],
+      remaining: decisions.slice(1),
+      totalQuestions: decisions.length,
+      totalImpactWeight: decisions.reduce((total, decision) => total + impactWeight[decision.impact], 0),
+      completedCount: 0,
+    });
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      if (!decisions.length) {
+        set({
+          scope: createDemoScope(DEMO_IDEA, []),
+          step: "result",
+          current: null,
+          loading: false,
+        });
+        return;
+      }
+
+      set({ step: "questions", current: decisions[0], remaining: decisions.slice(1) });
+      const preparedAnswers: Answer[] = [];
+
+      for (let index = 0; index < decisions.length; index += 1) {
+        await new Promise((resolve) => setTimeout(resolve, DEMO_QUESTION_DELAY_MS));
+        const answer = DEMO_ANSWERS.find((item) => item.decisionId === decisions[index].id);
+        if (!answer) {
+          throw new Error(`Missing prepared demo answer for ${decisions[index].id}.`);
+        }
+        preparedAnswers.push(answer);
+
+        const nextDecision = decisions[index + 1] ?? null;
+        set({
+          answers: [...preparedAnswers],
+          completedCount: index + 1,
+          current: nextDecision ?? decisions[index],
+          remaining: nextDecision ? decisions.slice(index + 2) : [],
+        });
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, DEMO_QUESTION_DELAY_MS));
+      set({
+        scope: createDemoScope(DEMO_IDEA, preparedAnswers),
+        step: "result",
+        current: null,
+        remaining: [],
+        loading: false,
+        error: null,
+      });
+    } catch (demoError) {
+      set({
+        loading: false,
+        error: demoError instanceof Error ? demoError.message : "The demo could not be completed.",
+      });
+    }
+  }
+
   const questionNumber = current ? Math.min(completedCount + 1, totalQuestions) : completedCount;
 
   return (
@@ -171,10 +260,15 @@ export default function ScopePage() {
             <Button type="button" variant="ghost" size="sm" onClick={() => set({ error: null })} className="text-rose-200 hover:bg-rose-200/10">Dismiss</Button>
           </div>
         )}
+        {notice && (
+          <div role="status" className="mx-auto mb-6 max-w-3xl rounded-xl border border-amber-300/20 bg-amber-300/[0.07] p-4 text-sm leading-6 text-amber-100">
+            {notice}
+          </div>
+        )}
 
         <AnimatePresence mode="wait" initial={false}>
           {step === "intake" && (
-            <Intake key="intake" initialIdea={idea} loading={loading} onAnalyze={analyzeIdea} />
+            <Intake key="intake" initialIdea={idea} loading={loading} onAnalyze={analyzeIdea} onTryDemo={tryDemo} />
           )}
 
           {step === "questions" && current && (

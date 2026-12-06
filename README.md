@@ -13,6 +13,9 @@ desktop and mobile screens.
 - Requirements questions ranked by impact, with suggested answers, custom
   answers, skip, and back controls, plus a weighted Scope Clarity Score and a
   “Why this matters” explanation for each decision.
+- An API-free “Try demo” walkthrough with prepared answers and scope output.
+- Automatic sample-data fallbacks when Gemini requests fail, with one retry
+  after a one-second delay.
 - Generated scope document with Overview, Features, Assumptions, Risks, and
   Phases sections.
 - Copy the scope as Markdown or use the browser print dialog to save it as PDF.
@@ -93,6 +96,7 @@ src/
     ui/              shadcn/ui primitives
   lib/
     ai.ts            Gemini integration
+    demo.ts          Prepared demo and API fallback data
     types.ts         Shared workflow and document types
   store/
     useScope.ts      Zustand workflow state
