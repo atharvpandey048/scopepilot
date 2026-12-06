@@ -15,6 +15,8 @@ desktop and mobile screens.
 - Requirements questions ranked by impact, with suggested answers, custom
   answers, skip, and back controls, plus a weighted Scope Clarity Score and a
   “Why this matters” explanation for each decision.
+- Select English or Hindi for AI-generated questions, explanations, options,
+  and scope documents.
 - An API-free “Try demo” walkthrough with prepared answers and scope output.
 - Gemini requests retry once after one second, then use clearly labeled
   prepared fallback data if the API is unavailable.

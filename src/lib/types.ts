@@ -1,3 +1,5 @@
+export type ScopeLanguage = "en" | "hi";
+
 export type Decision = {
   id: string;
   topic: string;

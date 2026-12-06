@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, CornerDownLeft, SkipForward, Sparkles } from "lucide-react";
-import type { Decision } from "@/lib/types";
+import type { Decision, ScopeLanguage } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -15,6 +15,7 @@ type QuestionCardProps = {
   index: number;
   completed: number;
   total: number;
+  language: ScopeLanguage;
   canGoBack: boolean;
   loading: boolean;
   onAnswer: (answer: string) => void;
@@ -33,6 +34,7 @@ export function QuestionCard({
   index,
   completed,
   total,
+  language,
   canGoBack,
   loading,
   onAnswer,
@@ -43,6 +45,48 @@ export function QuestionCard({
   const [customAnswer, setCustomAnswer] = useState("");
   const answer = customAnswer.trim() || selected;
   const progress = total > 0 ? Math.min((completed / total) * 100, 100) : 0;
+  const copy = language === "hi"
+    ? {
+        decision: "निर्णय",
+        highImpact: "उच्च प्रभाव",
+        mediumImpact: "मध्यम प्रभाव",
+        lowImpact: "कम प्रभाव",
+        prompt: "आइए इसे स्पष्ट करें",
+        why: "यह क्यों ज़रूरी है: ",
+        choose: "सबसे उपयुक्त विकल्प चुनें",
+        customSeparator: "या अपना जवाब लिखें",
+        customPlaceholder: "अपना अलग जवाब लिखें…",
+        back: "वापस",
+        skip: "छोड़ें",
+        continue: "आगे बढ़ें",
+        finish: "स्कोप तैयार करें",
+        thinking: "सोच रहे हैं…",
+        progress: "प्रश्नों की प्रगति",
+        completed: "पूरे हुए",
+      }
+    : {
+        decision: "Decision",
+        highImpact: "high impact",
+        mediumImpact: "medium impact",
+        lowImpact: "low impact",
+        prompt: "Let’s get specific",
+        why: "Why this matters: ",
+        choose: "Choose the closest fit",
+        customSeparator: "or add your own",
+        customPlaceholder: "Type a different answer…",
+        back: "Back",
+        skip: "Skip",
+        continue: "Continue",
+        finish: "Build my scope",
+        thinking: "Thinking…",
+        progress: "Question progress",
+        completed: "completed",
+      };
+  const impactLabel = {
+    high: copy.highImpact,
+    medium: copy.mediumImpact,
+    low: copy.lowImpact,
+  }[decision.impact];
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,11 +104,11 @@ export function QuestionCard({
     >
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.16em] text-slate-500">Decision {String(index).padStart(2, "0")}</p>
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-slate-500">{copy.decision} {String(index).padStart(2, "0")}</p>
           <p className="mt-1 text-sm font-medium text-slate-300">{decision.topic}</p>
         </div>
         <Badge variant="outline" className={`h-7 rounded-full px-3 text-xs capitalize ${impactStyle[decision.impact] ?? impactStyle.medium}`}>
-          {decision.impact} impact
+          {impactLabel}
         </Badge>
       </div>
 
@@ -72,10 +116,10 @@ export function QuestionCard({
         <div className="mb-7 flex items-start gap-3">
           <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400/15 to-cyan-300/10 text-violet-200"><Sparkles size={16} /></span>
           <div>
-            <p className="text-xs font-medium text-cyan-200">Let’s get specific</p>
+            <p className="text-xs font-medium text-cyan-200">{copy.prompt}</p>
             <h1 className="mt-2 text-xl font-semibold leading-snug tracking-tight text-white sm:text-2xl">{decision.question}</h1>
             <p className="mt-3 text-sm leading-6 text-slate-400">
-              <span className="font-medium text-slate-300">Why this matters: </span>
+              <span className="font-medium text-slate-300">{copy.why}</span>
               {decision.why}
             </p>
           </div>
@@ -83,7 +127,7 @@ export function QuestionCard({
 
         <form onSubmit={submit}>
           <fieldset disabled={loading}>
-            <legend className="mb-3 text-xs font-medium text-slate-400">Choose the closest fit</legend>
+            <legend className="mb-3 text-xs font-medium text-slate-400">{copy.choose}</legend>
             <div className="flex flex-wrap gap-2.5">
               {decision.options.map((option) => (
                 <button
@@ -100,41 +144,42 @@ export function QuestionCard({
           </fieldset>
 
           <div className="my-6 flex items-center gap-3 text-[11px] uppercase tracking-[0.12em] text-slate-600">
-            <span className="h-px flex-1 bg-white/[0.07]" /> or add your own <span className="h-px flex-1 bg-white/[0.07]" />
+            <span className="h-px flex-1 bg-white/[0.07]" /> {copy.customSeparator} <span className="h-px flex-1 bg-white/[0.07]" />
           </div>
 
-          <label htmlFor="custom-answer" className="sr-only">Your own answer</label>
+          <label htmlFor="custom-answer" className="sr-only">{language === "hi" ? "आपका जवाब" : "Your own answer"}</label>
           <Input
             id="custom-answer"
             value={customAnswer}
             onChange={(event) => { setCustomAnswer(event.target.value); setSelected(""); }}
-            placeholder="Type a different answer…"
+            placeholder={copy.customPlaceholder}
             disabled={loading}
+            lang={language}
             className="h-11 rounded-xl border-white/[0.09] bg-background/60 px-4 text-sm text-slate-100 placeholder:text-slate-600 focus-visible:border-violet-400/50 focus-visible:ring-violet-400/20"
           />
 
           <div className="mt-7 flex flex-col-reverse gap-3 border-t border-white/[0.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center justify-between gap-2 sm:justify-start">
               <Button type="button" variant="ghost" onClick={onBack} disabled={!canGoBack || loading} className="h-10 rounded-lg px-3 text-slate-400 hover:bg-white/[0.05] hover:text-white">
-                <ArrowLeft /> Back
+                <ArrowLeft /> {copy.back}
               </Button>
               <Button type="button" variant="ghost" onClick={onSkip} disabled={loading} className="h-10 rounded-lg px-3 text-slate-400 hover:bg-white/[0.05] hover:text-white">
-                Skip <SkipForward />
+                {copy.skip} <SkipForward />
               </Button>
             </div>
             <Button type="submit" disabled={!answer || loading} className="h-11 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 font-semibold text-white hover:from-violet-400 hover:to-indigo-400">
-              {loading ? "Thinking…" : index >= total ? "Build my scope" : "Continue"}
+              {loading ? copy.thinking : index >= total ? copy.finish : copy.continue}
               {!loading && <ArrowRight />}
               {!loading && <CornerDownLeft className="hidden opacity-50 sm:block" size={14} />}
             </Button>
           </div>
         </form>
 
-        <div className="mt-5 space-y-2" aria-label="Question progress">
+        <div className="mt-5 space-y-2" aria-label={copy.progress}>
           <div className="flex items-center justify-between text-[11px] text-slate-500">
-            <span>Question progress</span><span>{Math.min(completed, total)} of {total} completed</span>
+            <span>{copy.progress}</span><span>{Math.min(completed, total)} / {total} {copy.completed}</span>
           </div>
-          <Progress value={progress} aria-label={`Question progress: ${Math.round(progress)}%`} className="h-1.5 bg-white/[0.07] [&_[data-slot=progress-indicator]]:bg-gradient-to-r [&_[data-slot=progress-indicator]]:from-violet-400 [&_[data-slot=progress-indicator]]:to-cyan-300" />
+          <Progress value={progress} aria-label={`${copy.progress}: ${Math.round(progress)}%`} className="h-1.5 bg-white/[0.07] [&_[data-slot=progress-indicator]]:bg-gradient-to-r [&_[data-slot=progress-indicator]]:from-violet-400 [&_[data-slot=progress-indicator]]:to-cyan-300" />
         </div>
       </Card>
     </motion.div>

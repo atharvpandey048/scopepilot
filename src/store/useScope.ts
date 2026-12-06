@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Answer, Decision, ScopeDocument } from "@/lib/types";
+import type { Answer, Decision, ScopeDocument, ScopeLanguage } from "@/lib/types";
 
 export type QuestionSnapshot = {
   current: Decision;
@@ -10,6 +10,7 @@ export type QuestionSnapshot = {
 
 type ScopeState = {
   step: "intake" | "questions" | "result";
+  language: ScopeLanguage;
   idea: string;
   extracted: string[];
   remaining: Decision[];
@@ -28,6 +29,7 @@ type ScopeState = {
 
 export const useScope = create<ScopeState>((set) => ({
   step: "intake",
+  language: "en",
   idea: "",
   extracted: [],
   remaining: [],

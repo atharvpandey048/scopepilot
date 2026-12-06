@@ -1,5 +1,6 @@
 ﻿import { NextResponse } from "next/server";
 import { analyze, nextQuestion, finalize, type AIResult } from "@/lib/ai";
+import type { ScopeLanguage } from "@/lib/types";
 
 function apiResponse<T extends object>(result: AIResult<T>) {
   return NextResponse.json({
@@ -51,10 +52,11 @@ export async function POST(req: Request) {
   }
 
   const b = await req.json();
+  const language: ScopeLanguage = b.language === "hi" ? "hi" : "en";
   try {
-    if (b.stage === "analyze")  return apiResponse(await analyze(b.idea));
-    if (b.stage === "next")     return apiResponse(await nextQuestion(b.idea, b.answers, b.remaining));
-    if (b.stage === "finalize") return apiResponse(await finalize(b.idea, b.extracted, b.answers, b.remaining));
+    if (b.stage === "analyze")  return apiResponse(await analyze(b.idea, language));
+    if (b.stage === "next")     return apiResponse(await nextQuestion(b.idea, b.answers, b.remaining, language));
+    if (b.stage === "finalize") return apiResponse(await finalize(b.idea, b.extracted, b.answers, b.remaining, language));
     return NextResponse.json({ error: "bad stage" }, { status: 400 });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });

@@ -4,14 +4,13 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Check, CircleHelp, FileText, Sparkles } from "lucide-react";
 import { useScope, type QuestionSnapshot } from "@/store/useScope";
-import type { Analysis, Answer, Decision, ScopeDocument } from "@/lib/types";
+import type { Analysis, Answer, Decision, ScopeDocument, ScopeLanguage } from "@/lib/types";
 import {
   createDemoScope,
-  DEMO_ANSWERS,
-  DEMO_IDEA,
-  DEMO_NOTICE,
   DEMO_QUESTION_DELAY_MS,
+  getDemoAnswers,
   getDemoAnalysis,
+  getDemoNotice,
 } from "@/lib/demo";
 import { Intake } from "@/components/scope/Intake";
 import { QuestionCard } from "@/components/scope/QuestionCard";
@@ -42,7 +41,7 @@ async function postScope<T>(body: Record<string, unknown>): Promise<ScopePayload
 
 export default function ScopePage() {
   const {
-    step, idea, extracted, remaining, current, answers, scope, loading,
+    step, language, idea, extracted, remaining, current, answers, scope, loading,
     error, notice, history, totalQuestions, totalImpactWeight, completedCount, set,
   } = useScope();
   const answeredImpactWeight = answers.reduce((total, answer) => total + impactWeight[answer.impact], 0);
@@ -59,6 +58,7 @@ export default function ScopePage() {
     const result = await postScope<ScopeDocument>({
       stage: "finalize",
       idea: projectIdea,
+      language,
       extracted: projectExtracted,
       answers: projectAnswers,
       remaining: unresolved,
@@ -77,7 +77,7 @@ export default function ScopePage() {
   async function analyzeIdea(projectIdea: string) {
     set({ loading: true, error: null, notice: null, idea: projectIdea });
     try {
-      const analysis = await postScope<Analysis>({ stage: "analyze", idea: projectIdea });
+      const analysis = await postScope<Analysis>({ stage: "analyze", idea: projectIdea, language });
       if (analysis.fallbackMessage) set({ notice: analysis.fallbackMessage });
       const extractedItems = Array.isArray(analysis.extracted) ? analysis.extracted : [];
       const decisions = Array.isArray(analysis.missing) ? analysis.missing : [];
@@ -99,6 +99,7 @@ export default function ScopePage() {
       const response = await postScope<NextQuestionResponse>({
         stage: "next",
         idea: projectIdea,
+        language,
         answers: [],
         remaining: decisions,
       });
@@ -130,6 +131,7 @@ export default function ScopePage() {
       const response = await postScope<NextQuestionResponse>({
         stage: "next",
         idea,
+        language,
         answers: nextAnswers,
         remaining,
       });
@@ -186,16 +188,16 @@ export default function ScopePage() {
     });
   }
 
-  async function tryDemo() {
+  async function tryDemo(demoIdea: string) {
     if (loading) return;
-    const analysis = getDemoAnalysis();
+    const analysis = getDemoAnalysis(language);
     const decisions = analysis.missing;
 
     set({
       loading: true,
       error: null,
-      notice: DEMO_NOTICE,
-      idea: DEMO_IDEA,
+      notice: getDemoNotice(language),
+      idea: demoIdea,
       extracted: analysis.extracted,
       answers: [],
       history: [],
@@ -210,7 +212,7 @@ export default function ScopePage() {
 
       if (!decisions.length) {
         set({
-          scope: createDemoScope(DEMO_IDEA, []),
+          scope: createDemoScope(demoIdea, [], language),
           step: "result",
           current: null,
           loading: false,
@@ -220,10 +222,11 @@ export default function ScopePage() {
 
       set({ step: "questions", current: decisions[0], remaining: decisions.slice(1) });
       const preparedAnswers: Answer[] = [];
+      const demoAnswers = getDemoAnswers(language);
 
       for (let index = 0; index < decisions.length; index += 1) {
         await new Promise((resolve) => setTimeout(resolve, DEMO_QUESTION_DELAY_MS));
-        const answer = DEMO_ANSWERS.find((item) => item.decisionId === decisions[index].id);
+        const answer = demoAnswers.find((item) => item.decisionId === decisions[index].id);
         if (!answer) {
           throw new Error(`Missing prepared demo answer for ${decisions[index].id}.`);
         }
@@ -240,7 +243,7 @@ export default function ScopePage() {
 
       await new Promise((resolve) => setTimeout(resolve, DEMO_QUESTION_DELAY_MS));
       set({
-        scope: createDemoScope(DEMO_IDEA, preparedAnswers),
+        scope: createDemoScope(demoIdea, preparedAnswers, language),
         step: "result",
         current: null,
         remaining: [],
@@ -256,9 +259,48 @@ export default function ScopePage() {
   }
 
   const questionNumber = current ? Math.min(completedCount + 1, totalQuestions) : completedCount;
+  const copy = language === "hi"
+    ? {
+        private: "आपके विचार निजी रहते हैं",
+        workspace: "निजी कार्यक्षेत्र",
+        snag: "एक समस्या आई",
+        dismiss: "बंद करें",
+        score: "स्कोप स्पष्टता स्कोर",
+        answered: "में से निर्णयों के जवाब दिए",
+        weighted: "प्रभाव के अनुसार भारित",
+        understood: "अब तक समझा गया",
+        extractedIntro: "आपके विचार से मिली जानकारी।",
+        stillLearning: "हम अभी आपके प्रोजेक्ट को समझ रहे हैं।",
+        decisions: "आपके निर्णय",
+        guidance: "आपके जवाब स्कोप तय करेंगे। आप किसी भी जवाब को बदलने के लिए वापस जा सकते हैं।",
+        buildBrief: "अपना प्रोजेक्ट विवरण बनाएँ",
+        questionIntro: "कुछ ज़रूरी फैसले, फिर एक स्पष्ट योजना।",
+        exit: "बाहर जाएँ",
+        projectQuestions: "प्रोजेक्ट से जुड़े सवाल",
+        buildingScope: "आपका प्रोजेक्ट स्कोप तैयार हो रहा है…",
+      }
+    : {
+        private: "Your ideas stay yours",
+        workspace: "Private workspace",
+        snag: "We hit a snag",
+        dismiss: "Dismiss",
+        score: "Scope Clarity Score",
+        answered: "decisions answered",
+        weighted: "Weighted by impact",
+        understood: "Understood so far",
+        extractedIntro: "The details we’ve already gathered from your idea.",
+        stillLearning: "We’re still learning about your project.",
+        decisions: "Your decisions",
+        guidance: "Your answers shape the scope. You can always go back and change one.",
+        buildBrief: "Build your brief",
+        questionIntro: "A couple of decisions, then a clear plan.",
+        exit: "Exit",
+        projectQuestions: "Project questions",
+        buildingScope: "Building your project scope…",
+      };
 
   return (
-    <main className="relative min-h-screen overflow-hidden">
+    <main lang={language} className="relative min-h-screen overflow-hidden">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="hero-glow absolute -top-72 left-1/2 h-[620px] w-[820px] -translate-x-1/2 rounded-full opacity-50" />
         <div className="absolute inset-0 bg-grid opacity-20" />
@@ -268,15 +310,15 @@ export default function ScopePage() {
           <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400"><Sparkles size={17} /></span>
           <span className="text-[16px] font-semibold tracking-tight">scope<span className="text-violet-300">pilot</span></span>
         </Link>
-        <div className="flex items-center gap-2 text-xs text-slate-500"><span className="hidden sm:inline">Your ideas stay yours</span><span className="size-1 rounded-full bg-emerald-300" /><span>Private workspace</span></div>
+        <div className="flex items-center gap-2 text-xs text-slate-500"><span className="hidden sm:inline">{copy.private}</span><span className="size-1 rounded-full bg-emerald-300" /><span>{copy.workspace}</span></div>
       </header>
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
         {error && (
           <div role="alert" className="mx-auto mb-6 flex max-w-3xl items-start gap-3 rounded-xl border border-rose-300/20 bg-rose-300/[0.07] p-4 text-sm text-rose-200">
             <CircleHelp className="mt-0.5 size-4 shrink-0" />
-            <div className="min-w-0 flex-1"><p className="font-medium">We hit a snag</p><p className="mt-1 break-words text-rose-200/75">{error}</p></div>
-            <Button type="button" variant="ghost" size="sm" onClick={() => set({ error: null })} className="text-rose-200 hover:bg-rose-200/10">Dismiss</Button>
+            <div className="min-w-0 flex-1"><p className="font-medium">{copy.snag}</p><p className="mt-1 break-words text-rose-200/75">{error}</p></div>
+            <Button type="button" variant="ghost" size="sm" onClick={() => set({ error: null })} className="text-rose-200 hover:bg-rose-200/10">{copy.dismiss}</Button>
           </div>
         )}
         {notice && (
@@ -287,7 +329,15 @@ export default function ScopePage() {
 
         <AnimatePresence mode="wait" initial={false}>
           {step === "intake" && (
-            <Intake key="intake" initialIdea={idea} loading={loading} onAnalyze={analyzeIdea} onTryDemo={tryDemo} />
+            <Intake
+              key="intake"
+              initialIdea={idea}
+              language={language}
+              loading={loading}
+              onAnalyze={analyzeIdea}
+              onLanguageChange={(nextLanguage: ScopeLanguage) => set({ language: nextLanguage })}
+              onTryDemo={tryDemo}
+            />
           )}
 
           {step === "questions" && current && (
@@ -330,25 +380,25 @@ export default function ScopePage() {
                       <span className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-slate-100">{clarityScore}%</span>
                     </div>
                     <div>
-                      <h2 className="text-sm font-semibold text-slate-100">Scope Clarity Score</h2>
-                      <p className="mt-1 text-xs leading-5 text-slate-500">{answers.length} of {totalQuestions} decisions answered</p>
-                      <p className="mt-1 text-[11px] text-slate-500">Weighted by impact</p>
+                      <h2 className="text-sm font-semibold text-slate-100">{copy.score}</h2>
+                      <p className="mt-1 text-xs leading-5 text-slate-500">{answers.length} / {totalQuestions} {copy.answered}</p>
+                      <p className="mt-1 text-[11px] text-slate-500">{copy.weighted}</p>
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-slate-100">Understood so far</h2>
+                    <h2 className="text-sm font-semibold text-slate-100">{copy.understood}</h2>
                     <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-300/[0.08] text-emerald-200"><Check size={14} /></span>
                   </div>
-                  <p className="mt-2 text-xs leading-5 text-slate-500">The details we’ve already gathered from your idea.</p>
+                  <p className="mt-2 text-xs leading-5 text-slate-500">{copy.extractedIntro}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {extracted.length ? extracted.map((item, index) => (
                       <span key={`${item}-${index}`} className="rounded-full border border-white/[0.08] bg-white/[0.035] px-2.5 py-1.5 text-xs leading-4 text-slate-300">{item}</span>
-                    )) : <span className="text-xs text-slate-500">We’re still learning about your project.</span>}
+                    )) : <span className="text-xs text-slate-500">{copy.stillLearning}</span>}
                   </div>
 
                   {answers.length > 0 && (
                     <div className="mt-6 border-t border-white/[0.07] pt-5">
-                      <h3 className="text-xs font-medium text-slate-400">Your decisions</h3>
+                      <h3 className="text-xs font-medium text-slate-400">{copy.decisions}</h3>
                       <ul className="mt-3 space-y-3">
                         {answers.map((answer) => <li key={answer.decisionId}><p className="text-[11px] text-slate-500">{answer.topic}</p><p className="mt-0.5 text-xs leading-5 text-slate-200">{answer.value}</p></li>)}
                       </ul>
@@ -356,14 +406,14 @@ export default function ScopePage() {
                   )}
                   <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-cyan-300/10 bg-cyan-300/[0.035] p-3">
                     <FileText size={14} className="mt-0.5 shrink-0 text-cyan-200" />
-                    <p className="text-[11px] leading-5 text-slate-400">Your answers shape the scope. You can always go back and change one.</p>
+                    <p className="text-[11px] leading-5 text-slate-400">{copy.guidance}</p>
                   </div>
                 </div>
               </aside>
-              <section className="order-1 min-w-0 lg:order-2" aria-label="Project questions">
+              <section className="order-1 min-w-0 lg:order-2" aria-label={copy.projectQuestions}>
                 <div className="mb-6 flex items-center justify-between">
-                  <div><p className="text-xs font-medium uppercase tracking-[0.17em] text-cyan-300">Build your brief</p><p className="mt-1 text-sm text-slate-400">A couple of decisions, then a clear plan.</p></div>
-                  <Link href="/" className="hidden items-center gap-1 text-xs text-slate-500 transition hover:text-slate-200 sm:inline-flex"><ArrowLeft size={13} /> Exit</Link>
+                  <div><p className="text-xs font-medium uppercase tracking-[0.17em] text-cyan-300">{copy.buildBrief}</p><p className="mt-1 text-sm text-slate-400">{copy.questionIntro}</p></div>
+                  <Link href="/" className="hidden items-center gap-1 text-xs text-slate-500 transition hover:text-slate-200 sm:inline-flex"><ArrowLeft size={13} /> {copy.exit}</Link>
                 </div>
                 <AnimatePresence mode="wait">
                   <QuestionCard
@@ -372,6 +422,7 @@ export default function ScopePage() {
                     index={questionNumber}
                     completed={completedCount}
                     total={totalQuestions}
+                    language={language}
                     canGoBack={history.length > 0}
                     loading={loading}
                     onAnswer={(value) => advance(value)}
@@ -384,12 +435,12 @@ export default function ScopePage() {
           )}
 
           {step === "result" && scope && (
-            <ScopeDoc key="result" scope={scope} onStartNewIdea={startNewIdea} />
+            <ScopeDoc key="result" scope={scope} language={language} onStartNewIdea={startNewIdea} />
           )}
         </AnimatePresence>
 
         {loading && step !== "intake" && (
-          <div className="sr-only" role="status" aria-live="polite">Building your project scope…</div>
+          <div className="sr-only" role="status" aria-live="polite">{copy.buildingScope}</div>
         )}
       </div>
     </main>
