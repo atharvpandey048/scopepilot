@@ -11,7 +11,8 @@ desktop and mobile screens.
 
 - Guided idea intake with example prompts.
 - Requirements questions ranked by impact, with suggested answers, custom
-  answers, skip, and back controls.
+  answers, skip, and back controls, plus a weighted Scope Clarity Score and a
+  “Why this matters” explanation for each decision.
 - Generated scope document with Overview, Features, Assumptions, Risks, and
   Phases sections.
 - Copy the scope as Markdown or use the browser print dialog to save it as PDF.

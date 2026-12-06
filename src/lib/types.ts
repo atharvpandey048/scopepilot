@@ -2,6 +2,7 @@ export type Decision = {
   id: string;
   topic: string;
   question: string;
+  why: string;
   impact: "high" | "medium" | "low";
   options: string[];
 };
@@ -14,6 +15,7 @@ export type Analysis = {
 export type Answer = {
   decisionId: string;
   topic: string;
+  impact: Decision["impact"];
   value: string;
 };
 

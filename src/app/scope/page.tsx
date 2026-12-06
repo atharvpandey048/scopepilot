@@ -12,6 +12,12 @@ import { Button } from "@/components/ui/button";
 
 type NextQuestionResponse = { next: Decision | null; remaining: Decision[] };
 
+const impactWeight: Record<Decision["impact"], number> = {
+  high: 3,
+  medium: 2,
+  low: 1,
+};
+
 async function postScope<T>(body: Record<string, unknown>): Promise<T> {
   const response = await fetch("/api/scope", {
     method: "POST",
@@ -28,8 +34,12 @@ async function postScope<T>(body: Record<string, unknown>): Promise<T> {
 export default function ScopePage() {
   const {
     step, idea, extracted, remaining, current, answers, scope, loading,
-    error, history, totalQuestions, completedCount, set,
+    error, history, totalQuestions, totalImpactWeight, completedCount, set,
   } = useScope();
+  const answeredImpactWeight = answers.reduce((total, answer) => total + impactWeight[answer.impact], 0);
+  const clarityScore = totalImpactWeight > 0
+    ? Math.min(Math.round((answeredImpactWeight / totalImpactWeight) * 100), 100)
+    : 0;
 
   async function finishScope(
     projectIdea: string,
@@ -59,6 +69,7 @@ export default function ScopePage() {
         answers: [],
         history: [],
         totalQuestions: decisions.length,
+        totalImpactWeight: decisions.reduce((total, decision) => total + impactWeight[decision.impact], 0),
         completedCount: 0,
       });
 
@@ -93,7 +104,7 @@ export default function ScopePage() {
     if (!current || loading) return;
     const previous: QuestionSnapshot = { current, remaining, answers, completedCount };
     const nextAnswers = answerValue
-      ? [...answers, { decisionId: current.id, topic: current.topic, value: answerValue }]
+      ? [...answers, { decisionId: current.id, topic: current.topic, impact: current.impact, value: answerValue }]
       : answers;
     set({ loading: true, error: null });
     try {
@@ -177,6 +188,40 @@ export default function ScopePage() {
             >
               <aside className="order-2 lg:order-1">
                 <div className="glass-panel rounded-2xl p-5">
+                  <div className="flex items-center gap-4 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+                    <div
+                      role="progressbar"
+                      aria-label="Scope Clarity Score"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={clarityScore}
+                      className="relative size-24 shrink-0"
+                    >
+                      <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="rgb(151 108 29 / 18%)" strokeWidth="7" />
+                        <motion.circle
+                          cx="50"
+                          cy="50"
+                          r="42"
+                          fill="none"
+                          stroke="#b98a2e"
+                          strokeWidth="7"
+                          strokeLinecap="round"
+                          pathLength={100}
+                          strokeDasharray="100"
+                          initial={{ strokeDashoffset: 100 }}
+                          animate={{ strokeDashoffset: 100 - clarityScore }}
+                          transition={{ duration: 0.8, ease: "easeOut" }}
+                        />
+                      </svg>
+                      <span className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-slate-100">{clarityScore}%</span>
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-semibold text-slate-100">Scope Clarity Score</h2>
+                      <p className="mt-1 text-xs leading-5 text-slate-500">{answers.length} of {totalQuestions} decisions answered</p>
+                      <p className="mt-1 text-[11px] text-slate-500">Weighted by impact</p>
+                    </div>
+                  </div>
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-slate-100">Understood so far</h2>
                     <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-300/[0.08] text-emerald-200"><Check size={14} /></span>

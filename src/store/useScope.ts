@@ -20,6 +20,7 @@ type ScopeState = {
   error: string | null;
   history: QuestionSnapshot[];
   totalQuestions: number;
+  totalImpactWeight: number;
   completedCount: number;
   set: (patch: Partial<ScopeState>) => void;
 };
@@ -36,6 +37,7 @@ export const useScope = create<ScopeState>((set) => ({
   error: null,
   history: [],
   totalQuestions: 0,
+  totalImpactWeight: 0,
   completedCount: 0,
   set: (patch) => set(patch),
 }));

@@ -32,11 +32,11 @@ async function json<T>(system: string, user: string): Promise<T> {
 }
 
 export const analyze = (idea: string) => json(
-  "You are a requirements engineer. Return {extracted:string[], missing:[{id,topic,question,impact:'high|medium|low',options:string[]}]}. Sort missing by impact, highest first.",
+  "You are a requirements engineer. Return {extracted:string[], missing:[{id,topic,question,why,impact:'high|medium|low',options:string[]}]}. For each decision, write a concise why string explaining why the answer matters to the project. Sort missing by impact, highest first.",
   idea);
 
 export const nextQuestion = (idea: string, answers: unknown[], remaining: unknown[]) => json(
-  "Given the idea, the answers so far and the remaining decisions, choose the single most valuable next question, and drop any decision already answered or made irrelevant. Return {next: Decision|null, remaining: Decision[]}.",
+  "Given the idea, the answers so far and the remaining decisions, choose the single most valuable next question, and drop any decision already answered or made irrelevant. Return {next: Decision|null, remaining: Decision[]}; every Decision must include id, topic, question, why, impact ('high'|'medium'|'low'), and options. Preserve each decision's why string, and provide a concise why explaining why the answer matters if one is missing.",
   JSON.stringify({ idea, answers, remaining }));
 
 export const finalize = (idea: string, extracted: string[], answers: unknown[], remaining: unknown[]) => json(

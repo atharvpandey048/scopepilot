@@ -74,6 +74,10 @@ export function QuestionCard({
           <div>
             <p className="text-xs font-medium text-cyan-200">Let’s get specific</p>
             <h1 className="mt-2 text-xl font-semibold leading-snug tracking-tight text-white sm:text-2xl">{decision.question}</h1>
+            <p className="mt-3 text-sm leading-6 text-slate-400">
+              <span className="font-medium text-slate-300">Why this matters: </span>
+              {decision.why}
+            </p>
           </div>
         </div>
 
@@ -128,7 +132,7 @@ export function QuestionCard({
 
         <div className="mt-5 space-y-2" aria-label="Question progress">
           <div className="flex items-center justify-between text-[11px] text-slate-500">
-            <span>Scope clarity</span><span>{Math.min(completed, total)} of {total} answered</span>
+            <span>Question progress</span><span>{Math.min(completed, total)} of {total} completed</span>
           </div>
           <Progress value={progress} aria-label={`Question progress: ${Math.round(progress)}%`} className="h-1.5 bg-white/[0.07] [&_[data-slot=progress-indicator]]:bg-gradient-to-r [&_[data-slot=progress-indicator]]:from-violet-400 [&_[data-slot=progress-indicator]]:to-cyan-300" />
         </div>
