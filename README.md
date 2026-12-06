@@ -1,17 +1,17 @@
 # ScopePilot
 
-ScopePilot turns an early product idea into a focused project scope. Describe
-what you want to build, answer a few high-impact questions, and get a
+ScopePilot turns an early product idea into a practical project scope. Describe
+what you want to build, clarify the most important decisions, and get a
 shareable plan with goals, prioritized features, assumptions, risks, and phases.
 
-The interface uses a warm ivory, charcoal, and antique-gold visual theme and
-works across desktop and mobile.
+The interface uses a warm ivory, charcoal, and antique-gold theme and adapts to
+desktop and mobile screens.
 
 ## Features
 
-- Idea intake with example prompts and clear analysis feedback.
-- Guided requirements questions ranked by impact, with suggested answers,
-  custom answers, skip, and back controls.
+- Guided idea intake with example prompts.
+- Requirements questions ranked by impact, with suggested answers, custom
+  answers, skip, and back controls.
 - Generated scope document with Overview, Features, Assumptions, Risks, and
   Phases sections.
 - Copy the scope as Markdown or use the browser print dialog to save it as PDF.
@@ -20,13 +20,12 @@ works across desktop and mobile.
 
 ## Requirements
 
-- Node.js 20 or later with npm.
-- A Google Gemini API key from
-  [Google AI Studio](https://aistudio.google.com/app/apikey).
+- Node.js 20.9 or later and npm.
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
 
-## Setup
+## Getting started
 
-1. Clone the repository and open its directory:
+1. Clone the repository and enter its folder:
 
    ```powershell
    git clone https://github.com/<your-account>/scopepilot.git
@@ -39,30 +38,24 @@ works across desktop and mobile.
    npm install
    ```
 
-3. Create a local environment file from the safe template:
-
-   ```powershell
-   Copy-Item .env.example .env.local
-   ```
-
-4. Open `.env.local` and replace the placeholder with your Gemini API key:
+3. Create `.env.local` in the project root and add your key:
 
    ```env
    GEMINI_API_KEY=your_google_ai_studio_key
    ```
 
-5. Start the development server:
+4. Start the development server:
 
    ```powershell
    npm run dev
    ```
 
-   On Windows, you can alternatively double-click `run-scopepilot.bat`.
+   On Windows, you can also double-click `run-scopepilot.bat`.
 
-6. Visit [http://localhost:3000](http://localhost:3000).
+5. Open [http://localhost:3000](http://localhost:3000).
 
-The server reads `GEMINI_API_KEY` from `.env.local`. Restart it after changing
-the key. The Gemini model is configured in `src/lib/ai.ts`.
+The server reads `GEMINI_API_KEY` from `.env.local`. Restart the server after
+adding or changing the key. The Gemini model is configured in `src/lib/ai.ts`.
 
 ## Available commands
 
@@ -82,7 +75,7 @@ three operations:
 2. `next` selects the next valuable question based on previous answers.
 3. `finalize` turns the idea and collected answers into a scope document.
 
-Gemini calls and the API key stay on the server; the key is never sent to the
+Gemini requests and the API key stay on the server. The key is never sent to the
 browser.
 
 ## Project structure
@@ -106,11 +99,11 @@ src/
 
 ## Keep credentials private
 
-- Put your real key only in `.env.local`.
+- Store your real key only in `.env.local`.
 - `.env.local` is ignored by Git; do not remove that ignore rule.
 - Never commit, paste into an issue, or share your API key.
 - Never prefix the key with `NEXT_PUBLIC_`; that would expose it to browsers.
-- `.env.example` contains only a placeholder and is safe to commit.
+- `.env.example` contains no real credentials.
 
 If a key has been exposed, revoke it in Google AI Studio and create a
 replacement.
@@ -118,7 +111,7 @@ replacement.
 ## Troubleshooting
 
 - **Missing `GEMINI_API_KEY`:** Confirm `.env.local` is in the project root and
-  restart the dev server.
+  restart the development server.
 - **Gemini model/API error:** Check the model configured in `src/lib/ai.ts`,
   your API key, and the model availability and quota for your Google AI Studio
   account.
