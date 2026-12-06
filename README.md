@@ -28,7 +28,7 @@ desktop and mobile screens.
 1. Clone the repository and enter its folder:
 
    ```powershell
-   git clone https://github.com/<your-account>/scopepilot.git
+   git clone https://github.com/atharvpandey048/scopepilot.git
    cd scopepilot
    ```
 
