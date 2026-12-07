@@ -101,8 +101,9 @@ export function ScopeDoc({ scope, language, onStartNewIdea }: ScopeDocProps) {
     : {};
   const copy = language === "hi"
     ? {
-        kicker: "आपकी परियोजना, अब स्पष्ट दिशा के साथ",
-        title: "अब आपके पास आगे बढ़ने की स्पष्ट योजना है।",
+      kicker: "आपका स्कोप तैयार है।",
+      title: "आपका प्रोजेक्ट स्कोप",
+      subtitle: "तय बातें, मान्यताएँ और बाकी जोखिम—सब एक जगह।",
         newIdea: "एक और विचार देखें",
         copied: "कॉपी हो गया",
         copy: "Markdown कॉपी करें",
@@ -135,8 +136,9 @@ export function ScopeDoc({ scope, language, onStartNewIdea }: ScopeDocProps) {
         footer: "यह शुरुआत के लिए है, अनुबंध नहीं। अपनी टीम के साथ इसे बेहतर बनाएँ।",
       }
     : {
-        kicker: "Your project, with direction",
-        title: "A scope you can move forward with.",
+      kicker: "Your scope is ready.",
+      title: "Your Project Scope",
+      subtitle: "Everything decided, assumed and still at risk, in one place.",
         newIdea: "Explore another idea",
         copied: "Copied",
         copy: "Copy as Markdown",
@@ -193,7 +195,8 @@ export function ScopeDoc({ scope, language, onStartNewIdea }: ScopeDocProps) {
         <div>
           <div className="mb-3 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.17em] text-cyan-300"><Sparkles size={14} /> {copy.kicker}</div>
           <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{copy.title}</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">{scope.summary}</p>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">{copy.subtitle}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{scope.summary}</p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
           <Button type="button" variant="outline" onClick={onStartNewIdea} className="h-10 rounded-xl border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]">

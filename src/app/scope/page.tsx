@@ -277,7 +277,7 @@ export default function ScopePage() {
         questionIntro: "कुछ ज़रूरी फैसले, फिर एक स्पष्ट योजना।",
         exit: "बाहर जाएँ",
         projectQuestions: "प्रोजेक्ट से जुड़े सवाल",
-        buildingScope: "आपका प्रोजेक्ट स्कोप तैयार हो रहा है…",
+        buildingScope: "सबसे ज़रूरी फैसले खोज रहे हैं…",
       }
     : {
         private: "Your ideas stay yours",
@@ -296,7 +296,7 @@ export default function ScopePage() {
         questionIntro: "A couple of decisions, then a clear plan.",
         exit: "Exit",
         projectQuestions: "Project questions",
-        buildingScope: "Building your project scope…",
+        buildingScope: "Finding the decision that matters most...",
       };
 
   return (

@@ -6,11 +6,13 @@ shareable plan with goals, prioritized features, assumptions, risks, and phases.
 Use **Try demo** to preview the full workflow without an API key, or connect a
 Gemini key to analyze your own ideas.
 
-The interface uses a warm ivory, charcoal, and antique-gold theme and adapts to
-desktop and mobile screens.
+The interface uses a warm ivory and charcoal theme with antique-gold and
+violet-to-cyan accents. It adapts to desktop and mobile screens.
 
 ## Features
 
+- Landing page explains the cost of vague briefs, shows the seven-step workflow,
+  and offers a direct path to start scoping.
 - Guided idea intake with example prompts.
 - Requirements questions ranked by impact, with suggested answers, custom
   answers, skip, and back controls, plus a weighted Scope Clarity Score and a
@@ -68,13 +70,28 @@ desktop and mobile screens.
 The server reads `GEMINI_API_KEY` from `.env.local`. Restart the server after
 adding or changing the key. The Gemini model is configured in `src/lib/ai.ts`.
 
+## Deploy on Vercel
+
+1. Import `atharvpandey048/scopepilot` into Vercel and deploy with the detected
+   Next.js settings.
+2. In the Vercel project settings, add `GEMINI_API_KEY` as an environment
+   variable for each environment where AI analysis should be available.
+3. Redeploy after adding or changing the variable so the server can read it.
+
+Add the key as a server-side environment variable named exactly
+`GEMINI_API_KEY`. Do not use a `NEXT_PUBLIC_` prefix or put the key in source
+code. The demo works without a key; AI requests use prepared fallback content
+when the key or Gemini service is unavailable.
+
 ## API rate limiting
 
 `POST /api/scope` allows up to 20 requests per client IP in a 15-minute window
 and responds with HTTP 429 when the limit is reached. The limit is held in
-memory per server process. For multi-instance or serverless deployments, use a
-shared rate limiter and set Gemini provider spending limits. Deploy behind a
-trusted proxy that overwrites the client IP headers.
+memory per server process, so it is not a shared or durable limit on Vercel or
+other multi-instance/serverless deployments. Configure a shared rate limiter
+before relying on it for production abuse prevention, and set Gemini provider
+spending limits. Only trust client IP headers that are set or overwritten by
+your hosting provider or another trusted proxy.
 
 ## Available commands
 
@@ -109,7 +126,7 @@ src/
     api/scope/       Scope generation endpoint
     scope/           Intake, questions, and results route
     page.tsx         Landing page
-    globals.css      Ivory-and-gold theme and global styles
+    globals.css      Theme and global styles
   components/
     scope/           Intake, question card, and scope document
     ui/              shadcn/ui primitives

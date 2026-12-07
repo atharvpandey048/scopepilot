@@ -59,8 +59,8 @@ export function QuestionCard({
         back: "वापस",
         skip: "छोड़ें",
         continue: "आगे बढ़ें",
-        finish: "स्कोप तैयार करें",
-        thinking: "सोच रहे हैं…",
+        finish: "आपका स्कोप तैयार है।",
+        thinking: "सबसे ज़रूरी फैसले खोज रहे हैं…",
         progress: "प्रश्नों की प्रगति",
         completed: "पूरे हुए",
       }
@@ -77,8 +77,8 @@ export function QuestionCard({
         back: "Back",
         skip: "Skip",
         continue: "Continue",
-        finish: "Build my scope",
-        thinking: "Thinking…",
+        finish: "Your scope is ready.",
+        thinking: "Finding the decision that matters most...",
         progress: "Question progress",
         completed: "completed",
       };
